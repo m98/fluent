@@ -85,7 +85,7 @@ python3 -c "import sys; sys.path.insert(0, '.claude/hooks'); from fluent_paths i
 
 ---
 
-### Codex in a local clone (community-supported)
+### Codex in a local clone
 
 Open the clone in Codex CLI and trust the project. Run `/hooks` to review
 and trust Fluent's project hooks, then start a new session. The hook commands target
