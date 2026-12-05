@@ -35,7 +35,9 @@ class CodexHooks(unittest.TestCase):
         return proc.stdout
 
     def test_setup_questions_and_snapshots(self):
-        greeting = self.fire("SessionStart")
+        payload = json.loads(self.fire("SessionStart"))["hookSpecificOutput"]
+        self.assertEqual(payload["hookEventName"], "SessionStart")
+        greeting = payload["additionalContext"]
         self.assertIn("request_user_input", greeting)
         self.assertIn("ask in chat and wait", greeting)
         self.assertIn("Never call AskUserQuestion", greeting)
@@ -65,7 +67,9 @@ class CodexHooks(unittest.TestCase):
         leak = {"last_assistant_message": "**Type your answer:**\n\nsecret"}
         self.assertEqual(self.fire("UserPromptSubmit", prompt="fix fluent-review"), "")
         self.assertEqual(self.fire("Stop", **leak), "")
-        self.assertIn("END", self.fire("UserPromptSubmit", prompt="$fluent:fluent-review"))
+        reminder = json.loads(self.fire("UserPromptSubmit", prompt="$fluent:fluent-review"))
+        self.assertEqual(reminder["hookSpecificOutput"]["hookEventName"], "UserPromptSubmit")
+        self.assertIn("END", reminder["hookSpecificOutput"]["additionalContext"])
         self.assertEqual(self.fire("Stop", session_id="other", **leak), "")
         self.assertEqual(self.fire("Stop", stop_hook_active=True, **leak), "")
         self.assertEqual(json.loads(self.fire("Stop", **leak))["decision"], "block")
