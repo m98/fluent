@@ -85,6 +85,19 @@ python3 -c "import sys; sys.path.insert(0, '.claude/hooks'); from fluent_paths i
 
 ---
 
+### Codex in a local clone
+
+Open the clone in Codex CLI and trust the project. Run `/hooks` to review
+and trust Fluent's project hooks, then start a new session. The hook commands target
+macOS and Linux with Git, Python 3 and Bash. It requires no global configuration changes.
+
+For a setup question, Codex uses `request_user_input` when available or asks
+in chat and waits for your reply. Progress belongs in the clone's `data/`
+directory. The hooks validate JSON edited with `apply_patch` and take snapshots
+before compaction and on session end. Start a practice skill explicitly
+(e.g. `$fluent:fluent-review`) to enable the exercise answer guard.
+See the [Codex hooks guide](https://learn.chatgpt.com/docs/hooks).
+
 ## 💡 Why This Actually Works
 
 Most language learning apps fail because they're built for engagement metrics, not actual learning. This system is different.
