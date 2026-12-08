@@ -1,11 +1,13 @@
 # Session Result File Template
 
-Every practice skill saves its session to `/results/fluent-{skill}-session-{NNN}.md`. The `fluent-session-analyzer` skill parses these files to plan future sessions — so the format must be consistent.
+Every practice skill saves its session to `<results_dir>/fluent-{skill}-session-{NNN}.md`. The `fluent-session-analyzer` skill parses these files to plan future sessions — so the format must be consistent.
+
+`<results_dir>` is resolved by `fluent_paths.results_dir()` (or `python3 "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/ensure_results_dir.py"`, which also creates it): `$FLUENT_RESULTS_DIR` if set, otherwise next to the data directory (`./data` -> `./results`; `~/.claude/fluent-data/results` for plugin installs). Do not hardcode `/results/`.
 
 ## File naming
 
 ```
-/results/fluent-{skill}-session-{NNN}.md
+<results_dir>/fluent-{skill}-session-{NNN}.md
 ```
 
 Examples:

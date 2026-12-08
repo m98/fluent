@@ -12,8 +12,14 @@ Plugin-root resolution precedence:
   2. $CLAUDE_PROJECT_DIR if set
   3. parent of this file's .claude/ dir (dev-run fallback)
 
-Pure resolvers (data_dir / plugin_root / backups_dir) do not create directories.
-Call ensure_data_dir() before writing.
+Results directory resolution precedence:
+  1. $FLUENT_RESULTS_DIR if set (absolutized)
+  2. <data_dir>/results when data_dir is the plugin fallback (~/.claude/fluent-data),
+     because its parent ~/.claude/ is shared with other tools
+  3. <data_dir>'s sibling ``results/`` otherwise (clone mode: ./data -> ./results)
+
+Pure resolvers (data_dir / plugin_root / backups_dir / results_dir) do not create directories.
+Call ensure_data_dir() / ensure_results_dir() before writing.
 """
 from __future__ import annotations
 
@@ -93,3 +99,23 @@ def ensure_backups_dir() -> Path:
     b = backups_dir()
     b.mkdir(parents=True, exist_ok=True)
     return b
+
+
+@lru_cache(maxsize=1)
+def results_dir() -> Path:
+    """Resolve the session-results directory (pure — does not create it)."""
+    env = os.environ.get("FLUENT_RESULTS_DIR")
+    if env:
+        return Path(env).expanduser().resolve()
+    data = data_dir()
+    if data == (Path.home() / ".claude" / "fluent-data").resolve():
+        # Plugin fallback: ~/.claude/ is shared across tools, so nest under data.
+        return data / "results"
+    return data.parent / "results"
+
+
+def ensure_results_dir() -> Path:
+    """Resolve the results directory and create it if missing."""
+    r = results_dir()
+    r.mkdir(parents=True, exist_ok=True)
+    return r

@@ -149,7 +149,7 @@ Then use the `fluent-db-updater` skill:
 - `errors[]`, `new_vocabulary[]`, `review_results[]`
 - `breakthroughs[]`, `focus_next_session[]`, `session_notes`
 
-Save exchange to `/results/fluent-learn-session-{NNN}.md`.
+Save exchange to `<results_dir>/fluent-learn-session-{NNN}.md`.
 
 ## Examples
 
