@@ -17,6 +17,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = REPO_ROOT / ".claude" / "hooks" / "update-db.py"
@@ -150,6 +151,12 @@ class UpdateDbSmokeTest(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="fluent-test-"))
         (self.tmp / "data").mkdir()
         make_fixtures(self.tmp / "data")
+        # data_dir() gives FLUENT_DATA_DIR top precedence; pin it to the
+        # fixture so the run is hermetic whatever the developer exported.
+        patcher = mock.patch.dict(
+            os.environ, {"FLUENT_DATA_DIR": str(self.tmp / "data")})
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)

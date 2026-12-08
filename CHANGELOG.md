@@ -4,6 +4,11 @@ All notable changes to Fluent will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Session results now resolve through `fluent_paths.results_dir()` (`FLUENT_RESULTS_DIR`, else next to the data directory) instead of a hardcoded `/results/`, so plugin installs write and read them in one place (#30, #10).
+- The test suite pins `FLUENT_DATA_DIR` to its fixture, so it passes when the variable is exported in the developer's shell (#30).
+
 ## [0.4.0] — 2026-11-21
 
 A reliability release: learner data is safer on Windows and on retries, an
