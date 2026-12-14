@@ -6,11 +6,11 @@ set -euo pipefail
 
 HOOKS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-DATA_DIR="$(HOOKS_DIR="$HOOKS_DIR" python3 -c "
+DATA_DIR="$(HOOKS_DIR="$HOOKS_DIR" bash "$HOOKS_DIR/run-python.sh" -c "
 import os, sys
 sys.path.insert(0, os.environ['HOOKS_DIR'])
 from fluent_paths import data_dir
-print(data_dir())
+print(data_dir().as_posix())
 ")"
 
 BACKUP_DIR="$DATA_DIR/.backups/precompact"

@@ -38,7 +38,7 @@ That's it.
 ### Requirements
 
 - [Claude Code](https://code.claude.com) installed
-- **Python 3.8+** (most systems already have it — check with `python3 --version`). Install via [python.org](https://www.python.org/downloads/), `brew install python3`, or your distro's package manager. No pip packages needed — Fluent uses only the standard library.
+- **Python 3.8+** (most systems already have it — check with `python3 --version`, or `python --version` on Windows). Install via [python.org](https://www.python.org/downloads/), `brew install python3`, or your distro's package manager. No pip packages needed — Fluent uses only the standard library.
 - **Bash** for the PreCompact backup hook (built-in on macOS/Linux; on Windows use WSL or Git Bash).
 
 ### Verify, update, uninstall
@@ -80,7 +80,7 @@ export FLUENT_DATA_DIR=~/.fluent/dutch
 Check where Fluent is currently looking:
 
 ```bash
-python3 -c "import sys; sys.path.insert(0, '.claude/hooks'); from fluent_paths import data_dir; print(data_dir())"
+bash .claude/hooks/run-python.sh -c "import sys; sys.path.insert(0, '.claude/hooks'); from fluent_paths import data_dir; print(data_dir())"
 ```
 
 ---
@@ -462,14 +462,11 @@ It helps others discover this project and motivates us to keep improving it!
 
 ## 🛠️ Troubleshooting
 
-**`python3: command not found` when hooks run.**
-Install Python 3.8+ and make sure `python3` is on your PATH. On macOS: `brew install python3`. On Debian/Ubuntu: `sudo apt install python3`. On Windows: install via [python.org](https://www.python.org/downloads/) or use WSL.
+**`[Fluent] Python 3.8+ not found` when hooks run.**
+Fluent runs Python through `.claude/hooks/run-python.sh`, which tries `python3`, then `python`, then `py -3`, and uses the first one that is a real Python 3.8+. This message means none of them is. Install Python from [python.org](https://www.python.org/downloads/) (on Windows, tick "Add python.exe to PATH"), `brew install python3` on macOS, or `sudo apt install python3` on Debian/Ubuntu. Check with `bash .claude/hooks/run-python.sh --version`: it should print a version number.
 
-**On Windows, `python3` opens the Microsoft Store or does nothing.**
-Windows ships a `python3` "app execution alias" that is only a stub, even when real Python is installed as `python` / `py`. Fluent's hooks and scripts call `python3`, so either turn the alias off (Settings → Apps → Advanced app settings → App execution aliases → switch off `python3.exe`) and make sure a real `python3` is on your PATH, or use WSL. Check with `python3 --version`: it should print a version number.
-
-**Hooks silently do nothing on Windows.**
-The PreCompact hook is a Bash script. Run Claude Code from WSL or Git Bash. The Python hooks (SessionStart, SessionEnd, PostToolUse) work on native Windows Python — only PreCompact is Bash-only.
+**Windows.**
+Claude Code runs hooks in Git Bash, so Fluent works on native Windows with Python installed as `python` or `py`. You don't need `python3` or WSL. The Microsoft Store `python3` stub is detected and skipped. If you see `/usr/bin/env: 'python3': No such file or directory`, your copy of Fluent predates this fix: update it. If you see `$'\r': command not found`, a `.sh` file was checked out with Windows line endings: run `git rm --cached -r . && git reset --hard` in the Fluent folder (this discards uncommitted changes there).
 
 **Learner data is showing up in the wrong place.**
 Check the data-dir resolution order (see above). Set `FLUENT_DATA_DIR` explicitly in your shell to force a specific location.

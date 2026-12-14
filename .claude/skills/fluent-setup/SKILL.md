@@ -21,7 +21,7 @@ The data directory is resolved at runtime (not hardcoded to `./data/`):
 Always resolve it via the helper rather than writing literal `data/` paths:
 
 ```bash
-FLUENT_DATA="$(python3 "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/ensure_data_dir.py")"
+FLUENT_DATA="$(bash "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/run-python.sh" "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/ensure_data_dir.py")"
 ```
 
 or from Python:
@@ -46,10 +46,10 @@ Skip this skill if a profile already exists and the learner did not ask to chang
 Resolve the data directory first, then probe for `learner-profile.json`:
 
 ```bash
-DATA_DIR="$(python3 -c "
+DATA_DIR="$(bash "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/run-python.sh" -c "
 import sys; sys.path.insert(0, '${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks')
 from fluent_paths import data_dir
-print(data_dir())
+print(data_dir().as_posix())
 ")"
 test -f "$DATA_DIR/learner-profile.json" && echo "exists" || echo "new"
 ```
@@ -210,10 +210,10 @@ What would you like to do?
 - **3** — confirm twice. This deletes every file in the resolved data directory. Back up first:
 
   ```bash
-  DATA_DIR="$(python3 -c "
+  DATA_DIR="$(bash "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/run-python.sh" -c "
   import sys; sys.path.insert(0, '${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks')
   from fluent_paths import data_dir
-  print(data_dir())
+  print(data_dir().as_posix())
   ")"
   TS="$(date +%Y%m%d-%H%M%S)"
   mkdir -p "$DATA_DIR/.backups/pre-reset-$TS"
