@@ -14,7 +14,7 @@ All notable changes to Fluent will be documented in this file.
 - Clone-mode PreCompact now uses `precompact-backup.sh` like plugin mode, so
   its backup lands in the resolved data directory.
 - On Windows, the PreCompact backup and the `/fluent-setup` pre-reset backup
-  copied nothing, because bash cannot glob a `C:\\...` path. Paths handed to
+  copied nothing, because bash cannot glob a `C:\...` path. Paths handed to
   bash are now printed with forward slashes.
 
 ## [0.4.0] — 2026-11-21

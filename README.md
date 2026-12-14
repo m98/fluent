@@ -39,7 +39,7 @@ That's it.
 
 - [Claude Code](https://code.claude.com) installed
 - **Python 3.8+** (most systems already have it — check with `python3 --version`, or `python --version` on Windows). Install via [python.org](https://www.python.org/downloads/), `brew install python3`, or your distro's package manager. No pip packages needed — Fluent uses only the standard library.
-- **Bash** for the PreCompact backup hook (built-in on macOS/Linux; on Windows use WSL or Git Bash).
+- **Bash** for every hook (built in on macOS/Linux; on Windows it is the Git Bash that Claude Code already requires).
 
 ### Verify, update, uninstall
 
@@ -466,7 +466,7 @@ It helps others discover this project and motivates us to keep improving it!
 Fluent runs Python through `.claude/hooks/run-python.sh`, which tries `python3`, then `python`, then `py -3`, and uses the first one that is a real Python 3.8+. This message means none of them is. Install Python from [python.org](https://www.python.org/downloads/) (on Windows, tick "Add python.exe to PATH"), `brew install python3` on macOS, or `sudo apt install python3` on Debian/Ubuntu. Check with `bash .claude/hooks/run-python.sh --version`: it should print a version number.
 
 **Windows.**
-Claude Code runs hooks in Git Bash, so Fluent works on native Windows with Python installed as `python` or `py`. You don't need `python3` or WSL. The Microsoft Store `python3` stub is detected and skipped. If you see `/usr/bin/env: 'python3': No such file or directory`, your copy of Fluent predates this fix: update it. If you see `$'\r': command not found`, a `.sh` file was checked out with Windows line endings: run `git rm --cached -r . && git reset --hard` in the Fluent folder (this discards uncommitted changes there).
+Claude Code runs hooks in Git Bash, so Fluent works on native Windows with Python installed as `python` or `py`. You don't need `python3` or WSL. The Microsoft Store `python3` stub is detected and skipped. If you see `/usr/bin/env: 'python3': No such file or directory`, your copy of Fluent predates this fix: update it. If you see `$'\r': command not found`, a `.sh` file was checked out with Windows line endings: run `rm .claude/hooks/*.sh && git checkout -- .claude/hooks/` in the Fluent folder to check the scripts out again with LF.
 
 **Learner data is showing up in the wrong place.**
 Check the data-dir resolution order (see above). Set `FLUENT_DATA_DIR` explicitly in your shell to force a specific location.

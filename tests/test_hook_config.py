@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _helpers import REPO_ROOT, find_bash, real_python_shim  # noqa: E402
+from _helpers import REPO_ROOT, find_bash, make_fake, real_python_shim  # noqa: E402
 
 SETTINGS = REPO_ROOT / ".claude" / "settings.json"
 PLUGIN_HOOKS = REPO_ROOT / ".claude" / "hooks" / "hooks.json"
@@ -95,11 +95,16 @@ class SessionStartWithoutPython3Tests(unittest.TestCase):
             data = tmp / "data"
             data.mkdir()
             real_python_shim(bin_dir, "python")
+            if os.name != "nt":
+                # The hook command starts with `bash`. Expose only bash, not its
+                # directory, which would bring the real python3 back. (Git Bash
+                # on Windows adds its own /usr/bin to PATH.)
+                make_fake(bin_dir, "bash", 'exec "%s" "$@"' % find_bash())
             # Run the command from a file, the way bash would run it for Claude
             # Code: passing it with -c from Windows loses its quotes (Cygwin
             # re-parses the argv that subprocess builds for bash.exe).
             hook_script = tmp / "hook.sh"
-            hook_script.write_text(cmd + "\n", encoding="utf-8", newline="\n")
+            hook_script.write_bytes((cmd + "\n").encode("utf-8"))
             env = dict(
                 os.environ,
                 PATH=str(bin_dir),

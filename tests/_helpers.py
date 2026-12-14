@@ -36,7 +36,8 @@ def find_bash():
 def make_fake(directory: Path, name: str, body: str) -> Path:
     """Write an executable /bin/sh script called ``name`` into ``directory``."""
     path = directory / name
-    path.write_text("#!/bin/sh\n" + body + "\n", encoding="utf-8", newline="\n")
+    # write_bytes, not write_text(newline=...): that argument needs Python 3.10.
+    path.write_bytes(("#!/bin/sh\n" + body + "\n").encode("utf-8"))
     path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     return path
 

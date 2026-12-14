@@ -260,7 +260,7 @@ To add a new hook type:
            "hooks": [
              {
                "type": "command",
-               "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/your-hook.py"
+               "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-python.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/your-hook.py\""
              }
            ]
          }
