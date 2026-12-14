@@ -4,6 +4,19 @@ All notable changes to Fluent will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Hooks and skills now run on Windows where only `python`/`py` is installed
+  (no more `/usr/bin/env: 'python3': No such file or directory`). Every call
+  goes through the new `.claude/hooks/run-python.sh`, which picks the first
+  working Python 3.8+ and skips the Microsoft Store `python3` stub. `.sh`
+  files are always checked out with LF, so bash can run them on Windows.
+- Clone-mode PreCompact now uses `precompact-backup.sh` like plugin mode, so
+  its backup lands in the resolved data directory.
+- On Windows, the PreCompact backup and the `/fluent-setup` pre-reset backup
+  copied nothing, because bash cannot glob a `C:\...` path. Paths handed to
+  bash are now printed with forward slashes.
+
 ## [0.4.0] — 2026-11-21
 
 A reliability release: learner data is safer on Windows and on retries, an

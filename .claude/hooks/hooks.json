@@ -7,7 +7,7 @@
           {
             "type": "command",
             "description": "Validate JSON and back up data files after modifications",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/validate-data.py\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/run-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/validate-data.py\"",
             "timeout": 10
           }
         ]
@@ -19,7 +19,7 @@
           {
             "type": "command",
             "description": "Block exercise messages that leak the answer key",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/answer-leak-guard.py\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/run-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/answer-leak-guard.py\"",
             "timeout": 10
           }
         ]
@@ -31,7 +31,7 @@
           {
             "type": "command",
             "description": "Remind the tutor to end exercise messages at the prompt line",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/answer-leak-guard.py\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/run-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/answer-leak-guard.py\"",
             "timeout": 10
           }
         ]
@@ -43,7 +43,7 @@
           {
             "type": "command",
             "description": "Create daily backup snapshot and session summary",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/session-end.py\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/run-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/session-end.py\"",
             "timeout": 15
           }
         ]
@@ -55,7 +55,7 @@
           {
             "type": "command",
             "description": "Display learner stats and check for due reviews",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/session-start.py\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/run-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/session-start.py\"",
             "timeout": 10
           }
         ]

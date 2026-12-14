@@ -88,13 +88,13 @@ Hooks ensure your learning data is:
 
 ---
 
-### 4. PreCompact Hook (inline bash)
+### 4. `precompact-backup.sh` (PreCompact)
 
 **Triggered:** Before conversation is compacted (manual `/compact` or auto-compact)
 
 **What it does:**
-1. Creates safety backup directory: `.backups/precompact/`
-2. Copies all `data/*.json` files
+1. Creates safety backup directory: `<data_dir>/.backups/precompact/`
+2. Copies all `<data_dir>/*.json` files
 3. Shows confirmation message
 
 **Example output:**
@@ -117,7 +117,7 @@ Fluent supports **two hook registration paths** so the same scripts work whether
 | Git clone | `.claude/settings.json` | `$CLAUDE_PROJECT_DIR` |
 | Plugin install | `.claude/hooks/hooks.json` (referenced from `plugin.json`) | `$CLAUDE_PLUGIN_ROOT` (with `$CLAUDE_PROJECT_DIR` fallback) |
 
-Both paths point at the same Python scripts under `.claude/hooks/`. The scripts themselves resolve the runtime data directory via `fluent_paths.py` — `$FLUENT_DATA_DIR` → `./data/` → `~/.claude/fluent-data/`.
+Both paths point at the same Python scripts under `.claude/hooks/`, always run through `run-python.sh`. That launcher uses the first of `python3`, `python` or `py -3` that is a real Python 3.8+ (skipping the Windows Store `python3` stub), so the hooks work on Windows, where Python is usually installed as `python`/`py` only. Never call a `.py` hook directly or with `python3` in a hook command. The scripts themselves resolve the runtime data directory via `fluent_paths.py` — `$FLUENT_DATA_DIR` → `./data/` → `~/.claude/fluent-data/`.
 
 Clone-mode `.claude/settings.json` example:
 
@@ -130,7 +130,7 @@ Clone-mode `.claude/settings.json` example:
         "hooks": [
           {
             "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/validate-data.py"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-python.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-data.py\""
           }
         ]
       }
@@ -150,7 +150,7 @@ Plugin-mode `.claude/hooks/hooks.json` example (identical structure, different e
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR}}/.claude/hooks/validate-data.py"
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/run-python.sh\" \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/validate-data.py\""
           }
         ]
       }
@@ -260,7 +260,7 @@ To add a new hook type:
            "hooks": [
              {
                "type": "command",
-               "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/your-hook.py"
+               "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-python.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/your-hook.py\""
              }
            ]
          }
@@ -299,10 +299,10 @@ You can test hooks directly:
 
 ```bash
 # Test validate-data hook
-echo '{"tool_name":"Write","tool_input":{"file_path":"data/test.json"}}' | .claude/hooks/validate-data.py
+echo '{"tool_name":"Write","tool_input":{"file_path":"data/test.json"}}' | bash .claude/hooks/run-python.sh .claude/hooks/validate-data.py
 
 # Test session-start hook
-echo '{}' | .claude/hooks/session-start.py
+echo '{}' | bash .claude/hooks/run-python.sh .claude/hooks/session-start.py
 ```
 
 ---
@@ -335,7 +335,7 @@ echo '{}' | .claude/hooks/session-start.py
 **Problem:** `[Fluent] ⚠️ WARNING: Invalid JSON`
 **Solution:**
 1. Check the last backup: `ls -t data/*.backup-* | head -1`
-2. Validate JSON: `python3 -m json.tool data/file.json`
+2. Validate JSON: `bash .claude/hooks/run-python.sh -m json.tool data/file.json`
 3. Restore from backup if needed: `cp data/file.json.backup-XXXXXX data/file.json`
 
 ### Permission Denied

@@ -3,7 +3,7 @@
 
 Thin CLI wrapper around fluent_paths.ensure_data_dir() so shell callers can do:
 
-    FLUENT_DATA="$(python3 .../.claude/hooks/ensure_data_dir.py)"
+    FLUENT_DATA="$(bash .../.claude/hooks/run-python.sh .../.claude/hooks/ensure_data_dir.py)"
 """
 import sys
 from pathlib import Path
@@ -13,4 +13,4 @@ from fluent_paths import ensure_data_dir  # noqa: E402
 
 
 if __name__ == "__main__":
-    print(ensure_data_dir())
+    print(ensure_data_dir().as_posix())

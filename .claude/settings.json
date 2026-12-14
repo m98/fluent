@@ -7,7 +7,7 @@
           {
             "type": "command",
             "description": "Auto-backup and validate data files after modifications",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/validate-data.py",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-python.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-data.py\"",
             "timeout": 10
           }
         ]
@@ -19,7 +19,7 @@
           {
             "type": "command",
             "description": "Block exercise messages that leak the answer key",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/answer-leak-guard.py\"",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-python.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/answer-leak-guard.py\"",
             "timeout": 10
           }
         ]
@@ -31,7 +31,7 @@
           {
             "type": "command",
             "description": "Remind the tutor to end exercise messages at the prompt line",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/answer-leak-guard.py\"",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-python.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/answer-leak-guard.py\"",
             "timeout": 10
           }
         ]
@@ -43,7 +43,7 @@
           {
             "type": "command",
             "description": "Create daily backup snapshot and session summary",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-end.py",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-python.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-end.py\"",
             "timeout": 15
           }
         ]
@@ -55,7 +55,7 @@
           {
             "type": "command",
             "description": "Display learner stats and check for due reviews",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.py",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-python.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.py\"",
             "timeout": 10
           }
         ]
@@ -67,7 +67,7 @@
           {
             "type": "command",
             "description": "Safety backup before conversation compaction",
-            "command": "mkdir -p \"$CLAUDE_PROJECT_DIR\"/.backups/precompact && cp -r \"$CLAUDE_PROJECT_DIR\"/data/*.json \"$CLAUDE_PROJECT_DIR\"/.backups/precompact/ 2>/dev/null && echo '[Fluent] 🔒 Pre-compact backup saved'",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/precompact-backup.sh\"",
             "timeout": 10
           }
         ]
@@ -110,7 +110,8 @@
         "trigger": "Before conversation is compacted",
         "actions": [
           "Creates safety backup in .backups/precompact/"
-        ]
+        ],
+        "script": ".claude/hooks/precompact-backup.sh"
       }
     },
     "backup_locations": {

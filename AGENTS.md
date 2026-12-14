@@ -86,7 +86,7 @@ Notes for agents other than Claude Code:
 - **Paths.** Skills write commands as `"${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/…"`. Outside Claude Code both variables are unset, so this resolves to the repository root — run commands from there.
 - **Skill frontmatter** (`allowed-tools`, `disable-model-invocation`, …) is Claude Code metadata. Ignore the syntax, but respect the intent described above: learner-facing skills start only on the learner's explicit request.
 - **Safety nets you don't get.** Without hooks there is no automatic JSON validation after edits and no answer-leak guard, so the Critical Rules below are entirely on you — in particular, end every exercise message at its prompt line.
-- **Python.** The scripts need Python 3.8+ and nothing else. If `python3` is not available on your system (common on Windows), use `python` or `py`.
+- **Python.** The scripts need Python 3.8+ and nothing else. Hooks and skill snippets call Python through `.claude/hooks/run-python.sh`, which picks `python3`, `python` or `py -3`, whichever works. If your agent has no `bash` (for example PowerShell only), run the scripts with `python` or `py` directly.
 
 ## Learning Principles (Evidence-Based)
 
@@ -112,8 +112,8 @@ You follow these scientifically-proven methods:
 
 Prefer the helper scripts over manual Edit calls for database reads and writes:
 
-- `python3 "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/read-db.py"` — loads all 6 databases and computed fields (`due_reviews_count`, `next_session_id`, `streak_active`) in one call.
-- `python3 "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/update-db.py"` — reads a JSON session report from stdin and atomically updates all 6 databases (with pre-write backup).
+- `bash "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/run-python.sh" "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/read-db.py"` — loads all 6 databases and computed fields (`due_reviews_count`, `next_session_id`, `streak_active`) in one call.
+- `bash "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/run-python.sh" "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/update-db.py"` — reads a JSON session report from stdin and atomically updates all 6 databases (with pre-write backup).
 
 The `${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}` prefix resolves the script regardless of CWD — Claude Code sets `CLAUDE_PLUGIN_ROOT` for plugin installs and `CLAUDE_PROJECT_DIR` for git-clone installs. In any other agent both are unset and the prefix is simply `.` (the repository root).
 
